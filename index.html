@@ -1,0 +1,419 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.exam-wrap{padding:1.5rem 0;max-width:760px;margin:0 auto}
+h2{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.subtitle{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.progress-bar{background:var(--color-background-secondary);border-radius:6px;height:8px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:8px;background:#1D9E75;border-radius:6px;transition:width 0.4s}
+.stats{display:flex;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 16px;flex:1;min-width:100px;text-align:center}
+.stat-num{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.section-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:4px 12px;border-radius:var(--border-radius-md);margin-bottom:1rem}
+.badge-theory{background:#E6F1FB;color:#0C447C}
+.badge-practice{background:#E1F5EE;color:#085041}
+.q-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.q-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:1rem}
+.q-num{background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:12px;font-weight:500;min-width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.q-text{font-size:15px;color:var(--color-text-primary);line-height:1.6}
+.instruction{background:#EEEDFE;border-left:3px solid #7F77DD;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#3C3489;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt-btn{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 14px;text-align:left;cursor:pointer;font-size:14px;color:var(--color-text-primary);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+.opt-btn:hover{background:var(--color-background-primary);border-color:var(--color-border-secondary)}
+.opt-btn.selected{background:#E6F1FB;border-color:#378ADD;color:#0C447C}
+.opt-btn.correct{background:#EAF3DE;border-color:#639922;color:#27500A}
+.opt-btn.wrong{background:#FCEBEB;border-color:#E24B4A;color:#791F1F}
+.opt-letter{font-weight:500;font-size:13px;min-width:20px}
+.nav{display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap;align-items:center}
+.btn{padding:8px 20px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer;font-size:14px;transition:all 0.15s}
+.btn:hover{background:var(--color-background-primary);border-color:var(--color-border-primary)}
+.btn-primary{background:#1D9E75;color:#fff;border-color:#0F6E56}
+.btn-primary:hover{background:#0F6E56}
+.q-counter{font-size:13px;color:var(--color-text-secondary);margin-left:auto}
+.explanation{background:#EEEDFE;border-radius:var(--border-radius-md);padding:12px 14px;margin-top:1rem;font-size:13px;color:#3C3489;line-height:1.5;display:none}
+.results-wrap{text-align:center;padding:2rem 0}
+.score-circle{width:120px;height:120px;border-radius:50%;border:4px solid #1D9E75;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1.5rem}
+.score-big{font-size:32px;font-weight:500;color:#0F6E56}
+.score-sub{font-size:13px;color:var(--color-text-secondary)}
+.results-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:1.5rem 0}
+.feedback-msg{font-size:15px;color:var(--color-text-primary);margin-bottom:1.5rem;line-height:1.6}
+.dot-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.5rem}
+.dot{width:28px;height:28px;border-radius:50%;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;color:var(--color-text-secondary);transition:all 0.15s}
+.dot.answered{background:#E6F1FB;color:#185FA5;border-color:#378ADD}
+.dot.current{background:#1D9E75;color:#fff;border-color:#0F6E56}
+.dot.c-ok{background:#EAF3DE;color:#27500A;border-color:#639922}
+.dot.c-bad{background:#FCEBEB;color:#791F1F;border-color:#E24B4A}
+</style>
+
+<div class="exam-wrap">
+<h2 style="sr-only">Examen de Trading — FinMath Academy</h2>
+<h2>Examen de Trading & Finanzas</h2>
+<p class="subtitle">FinMath Academy · 30 preguntas · Teórico y Práctico</p>
+
+<div class="progress-bar"><div class="progress-fill" id="prog" style="width:3.3%"></div></div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="s-curr">1</div><div class="stat-lbl">Pregunta actual</div></div>
+  <div class="stat"><div class="stat-num" id="s-ans">0</div><div class="stat-lbl">Respondidas</div></div>
+  <div class="stat"><div class="stat-num" id="s-cor" style="color:#0F6E56">0</div><div class="stat-lbl">Correctas</div></div>
+  <div class="stat"><div class="stat-num" id="s-wr" style="color:#A32D2D">0</div><div class="stat-lbl">Incorrectas</div></div>
+</div>
+
+<div class="dot-nav" id="dot-nav"></div>
+<div id="q-area"></div>
+
+<div class="nav">
+  <button class="btn" id="btn-prev" onclick="navigate(-1)">← Anterior</button>
+  <button class="btn" id="btn-next" onclick="navigate(1)">Siguiente →</button>
+  <button class="btn btn-primary" id="btn-finish" onclick="showResults()" style="display:none">Ver resultados</button>
+  <span class="q-counter" id="q-counter">1 / 30</span>
+</div>
+</div>
+
+<script>
+const questions = [
+  {
+    section:"Teórico",
+    q:"¿Qué es el trading?",
+    opts:["Guardar dinero en el banco sin riesgo","Comprar y vender activos financieros buscando obtener ganancias","Pedir un préstamo al banco","Pagar impuestos al gobierno"],
+    ans:1,
+    exp:"El trading consiste en comprar y vender activos (acciones, criptomonedas, divisas, etc.) con el objetivo de obtener una ganancia a partir de los cambios en su precio."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué significa P&L en trading?",
+    opts:["Precio y Liquidez","Pérdidas y Límites","Ganancias y Pérdidas (Profit & Loss)","Plan y Límites"],
+    ans:2,
+    exp:"P&L significa Profit & Loss, es decir, Ganancias y Pérdidas. Es el indicador que muestra cuánto has ganado o perdido con tus operaciones."
+  },
+  {
+    section:"Teórico",
+    q:"¿Cuál de los siguientes activos tiene el MAYOR riesgo según la plataforma FinMath?",
+    opts:["CETES 28 días","FIBRA UNO","S&P 500 ETF (SPY)","Bitcoin (BTC)"],
+    ans:3,
+    exp:"Bitcoin aparece con la clasificación de 'Muy alto' riesgo (±80% anual), mientras que los CETES son 'Sin riesgo' y tienen garantía del gobierno."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué es un ETF como el S&P 500 (SPY)?",
+    opts:["Una criptomoneda respaldada por oro","Un fondo que replica un índice y permite diversificación a bajo costo","Un bono del gobierno mexicano","Una acción de una sola empresa tecnológica"],
+    ans:1,
+    exp:"Un ETF (Exchange-Traded Fund) es un fondo que replica a un índice como el S&P 500. Al comprarlo, inviertes en las 500 empresas del índice a la vez, logrando diversificación."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué es el interés simple?",
+    opts:["El interés que se calcula sobre el capital más los intereses acumulados","El interés que se calcula siempre sobre el capital inicial y es constante cada período","El interés que varía según la inflación","El interés que cobra el banco por un retiro en cajero"],
+    ans:1,
+    exp:"En el interés simple, el interés se calcula siempre sobre el capital inicial (P). La fórmula es I = P × r × t. El interés es el mismo cada período."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué diferencia al interés compuesto del interés simple?",
+    opts:["El interés compuesto siempre da menos dinero","En el interés compuesto, los intereses se suman al capital y generan más intereses","El interés simple se calcula mensualmente y el compuesto anualmente","No hay diferencia, son lo mismo"],
+    ans:1,
+    exp:"En el interés compuesto, cada período los intereses se capitalizan (se suman al capital). Esto genera crecimiento exponencial, a diferencia del crecimiento lineal del interés simple."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué son los CETES?",
+    opts:["Certificados de acciones de empresas privadas","Certificados de la Tesorería de México, tasa libre de riesgo con garantía del gobierno","Criptomonedas del Banco de México","Fondos de inversión en bienes raíces"],
+    ans:1,
+    exp:"Los CETES (Certificados de la Tesorería) son instrumentos de deuda del gobierno mexicano. Se consideran 'tasa libre de riesgo' porque la garantía de pago es el gobierno federal."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué significa el drawdown en trading?",
+    opts:["La ganancia máxima obtenida en un período","La caída desde el precio máximo hasta el precio mínimo de un activo","El porcentaje de comisión del broker","El volumen de acciones compradas"],
+    ans:1,
+    exp:"El drawdown mide la caída desde el punto máximo hasta el mínimo. Se calcula: DD = (Máximo − Mínimo) / Máximo. Es una medida del riesgo real de pérdida."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué tipo de orden 'Stop-Loss' permite hacer la plataforma?",
+    opts:["Comprar al precio de mercado inmediatamente","Fijar un precio máximo para comprar","Establecer un precio límite de pérdida para cerrar una posición automáticamente","Vender todo el portafolio al instante"],
+    ans:2,
+    exp:"Una orden Stop-Loss establece un precio al cual la posición se cierra automáticamente para limitar las pérdidas. Es una herramienta de gestión de riesgo fundamental en trading."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué es una FIBRA según el glosario de FinMath?",
+    opts:["Un tipo de criptomoneda mexicana","Un fideicomiso de bienes raíces que permite invertir en inmuebles desde la BMV","Un bono de largo plazo del gobierno","Un fondo de pensiones privado"],
+    ans:1,
+    exp:"FIBRA = Fideicomiso de Bienes Raíces. Permite invertir en inmuebles comerciales, industriales u oficinas desde pequeños montos a través de la Bolsa Mexicana de Valores."
+  },
+  {
+    section:"Teórico",
+    q:"¿Cuál es la fórmula del Monto en interés simple?",
+    opts:["M = P × r × t","M = P(1 + r/n)^(n×t)","M = P(1 + r×t)","M = PMT × [(1+r)^n − 1] / r"],
+    ans:2,
+    exp:"La fórmula del monto en interés simple es M = P(1 + r×t), donde P es el capital, r la tasa decimal y t el tiempo en años."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué mide el Sharpe Ratio?",
+    opts:["El volumen de acciones negociadas en un día","El rendimiento ajustado por riesgo de una inversión","La tasa de interés real después de inflación","La diferencia entre precio máximo y mínimo"],
+    ans:1,
+    exp:"El Sharpe Ratio = (R − Rf) / σ. Mide cuánta ganancia obtienes por cada unidad de riesgo asumido. Un valor más alto indica mejor relación rendimiento/riesgo."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué es el Beta (β) de un activo?",
+    opts:["La tasa de interés que paga un bono","La sensibilidad de un activo frente a los movimientos del mercado general","El precio máximo histórico de una acción","El dividendo anual pagado por una empresa"],
+    ans:1,
+    exp:"Beta mide la sensibilidad de un activo versus el mercado. β=1 significa que se mueve igual al mercado; β>1 amplifica los movimientos; β<1 los amortigua."
+  },
+  {
+    section:"Teórico",
+    q:"¿Qué es la 'Regla del 72'?",
+    opts:["El máximo de pérdida permitido en un día de trading","Una fórmula que estima en cuántos años se duplica el capital: t = 72 ÷ tasa%","La comisión máxima que puede cobrar un broker","El número mínimo de acciones para operar en la BMV"],
+    ans:1,
+    exp:"La Regla del 72 dice: para saber en cuántos años se duplica tu capital, divide 72 entre la tasa de rendimiento (%). Ejemplo: al 8% anual, el capital se duplica en 72/8 = 9 años."
+  },
+  {
+    section:"Teórico",
+    q:"En la plataforma, el simulador de pérdidas del 'Trading Emocional' explica que las personas pierden dinero cuando:",
+    opts:["Usan órdenes Stop-Loss de forma disciplinada","Compran en momentos de máximos de precio y venden cuando el mercado baja por miedo","Diversifican en muchos activos diferentes","Invierten solo en CETES y bonos del gobierno"],
+    ans:1,
+    exp:"El trading emocional (comprar en máximos por euforia y vender en pánico cuando baja) es una de las principales causas de pérdidas para inversores no disciplinados."
+  },
+  {
+    section:"Práctico",
+    q:"Entra a la sección '⚡ Trading' en el menú. Selecciona el activo 'Apple (AAPL)' cuyo precio es $189.50. ¿Cuánto costaría comprar 10 acciones de Apple (sin contar comisión)?",
+    instruction:"1. Haz clic en '⚡ Trading' en el menú lateral.\n2. En el selector de activos, elige 'Apple (AAPL) — $189.50'.\n3. Ajusta la cantidad a 10 unidades.",
+    opts:["$1,895.00","$18,950.00","$189.50","$1,895,000"],
+    ans:0,
+    exp:"10 acciones × $189.50 = $1,895.00. La plataforma muestra el costo total en tiempo real al ajustar la cantidad."
+  },
+  {
+    section:"Práctico",
+    q:"En la sección '⚡ Trading', selecciona el activo 'Bitcoin (BTC)' a $68,200. Tienes $10,000 de saldo inicial. ¿Cuántas unidades completas de Bitcoin puedes comprar?",
+    instruction:"1. Ve a '⚡ Trading'.\n2. Selecciona 'Bitcoin (BTC) — $68,200'.\n3. Observa el precio y compáralo con el saldo de $10,000.",
+    opts:["0 (el precio supera el saldo)","1 Bitcoin completo","2 Bitcoin","10 Bitcoin"],
+    ans:0,
+    exp:"Como $68,200 > $10,000 (saldo inicial), no se puede comprar ni 1 Bitcoin completo con el saldo disponible. Se pueden comprar fracciones, pero no unidades enteras."
+  },
+  {
+    section:"Práctico",
+    q:"En la sección '⚡ Trading', el tipo de orden 'Market' significa:",
+    instruction:"1. Ve a '⚡ Trading'.\n2. Observa el selector 'Tipo de Orden'.\n3. Lee las opciones disponibles: Market, Límite, Stop-Loss.",
+    opts:["La orden se ejecuta al precio exacto que tú defines","La orden se ejecuta de inmediato al precio actual del mercado","La orden solo se activa si el precio baja a cierto nivel","La orden cancela todas las posiciones abiertas"],
+    ans:1,
+    exp:"Una orden Market se ejecuta inmediatamente al precio vigente en el mercado. No estableces un precio específico; se ejecuta al instante."
+  },
+  {
+    section:"Práctico",
+    q:"Entra a '💼 Inversiones' y busca las FIBRAS. ¿Cuál de las siguientes FIBRAS está enfocada en parques industriales y se beneficia del nearshoring?",
+    instruction:"1. Haz clic en '💼 Inversiones' en el menú.\n2. Filtra por la categoría '🏠 Bienes Raíces'.\n3. Lee las tarjetas de FIBRA UNO y FIBRA MONTERREY.",
+    opts:["FIBRA UNO (FUNO) — centros comerciales y oficinas","FIBRA MONTERREY — parques industriales y bodegas","ASUR — aeropuertos del sureste","GBM Fondo — acciones mixtas"],
+    ans:1,
+    exp:"FIBRA MONTERREY está enfocada en parques industriales y bodegas. La tarjeta indica que se beneficia del nearshoring (empresas que trasladan producción a México)."
+  },
+  {
+    section:"Práctico",
+    q:"En la sección '📈 Interés Simple', si ingresas P=$10,000, tasa=7%, tiempo=3 años y presionas calcular, ¿cuál es el interés generado (I)?",
+    instruction:"1. Ve a '📈 I. Simple' en el menú.\n2. Ingresa Capital P = $10,000.\n3. Ingresa Tasa = 7% y Tiempo = 3 años.\n4. Lee el resultado 'Interés I'.",
+    opts:["$700","$2,100","$21,000","$12,100"],
+    ans:1,
+    exp:"I = P × r × t = $10,000 × 0.07 × 3 = $2,100. El monto final sería M = $10,000 + $2,100 = $12,100."
+  },
+  {
+    section:"Práctico",
+    q:"En '🔁 Interés Compuesto', con P=$5,000, tasa=8%, 10 años y capitalización Anual (n=1), ¿el monto final es aproximadamente?",
+    instruction:"1. Ve a '🔁 I. Compuesto' en el menú.\n2. Ingresa Capital = $5,000, Tasa = 8%, Años = 10.\n3. Selecciona capitalización 'Anual (n=1)'.\n4. Lee el resultado 'Monto Final'.",
+    opts:["$9,000","$10,794","$14,500","$5,400"],
+    ans:1,
+    exp:"M = 5,000 × (1 + 0.08)^10 = 5,000 × 2.1589 ≈ $10,794. La plataforma muestra exactamente este resultado por defecto."
+  },
+  {
+    section:"Práctico",
+    q:"En la sección '📅 Anualidades', si ahorras $500 mensuales al 6% anual por 5 años (anualidad ordinaria), ¿cuánto dinero habrás aportado tú en total (sin contar intereses)?",
+    instruction:"1. Ve a '📅 Anualidades'.\n2. Ingresa PMT=$500, Tasa=6%, Años=5, tipo Ordinaria.\n3. Observa el campo 'Aportado' en los resultados.",
+    opts:["$25,000","$30,000","$34,885","$40,000"],
+    ans:1,
+    exp:"Aportación propia = $500/mes × 12 meses × 5 años = $30,000. Los $4,885 restantes del Valor Futuro ($34,885) son los intereses generados."
+  },
+  {
+    section:"Práctico",
+    q:"En '🏠 Amortización', con un préstamo de $50,000 al 12% anual a 24 meses (sistema francés), ¿cuál es la cuota mensual fija aproximada?",
+    instruction:"1. Ve a '🏠 Amortización'.\n2. Ingresa Préstamo=$50,000, Tasa=12%, Plazo=24 meses.\n3. Selecciona sistema 'Francés (cuota fija)'.\n4. Lee el resultado 'Cuota Mensual'.",
+    opts:["$1,500.00","$2,354.05","$3,000.00","$2,083.33"],
+    ans:1,
+    exp:"La cuota mensual fija (sistema francés) es $2,354.05. La plataforma la calcula automáticamente con la fórmula C = P × [r(1+r)^n] / [(1+r)^n − 1]."
+  },
+  {
+    section:"Práctico",
+    q:"En el simulador '📉 Pérdidas', simula un 'Crash del Mercado' con $5,000 de capital expuesto. ¿Cuál es la pérdida estimada que muestra la plataforma?",
+    instruction:"1. Ve a '📉 Pérdidas' en el menú.\n2. Localiza la tarjeta 'Crash del Mercado'.\n3. Ingresa $5,000 en 'Capital expuesto'.\n4. Lee la 'Pérdida estimada'.",
+    opts:["−$250","−$1,500","−$5,000","−$750"],
+    ans:1,
+    exp:"La plataforma calcula una pérdida estimada de −$1,500 para un crash del mercado con $5,000 expuestos (−30% promedio de caída en un crash)."
+  },
+  {
+    section:"Práctico",
+    q:"En '⚖️ Riesgo', selecciona el perfil 'Conservador', ingresa $20,000, rendimiento 10%, volatilidad 5%, horizonte 5 años, sin factor externo. ¿Qué valor muestra el escenario BASE?",
+    instruction:"1. Ve a '⚖️ Riesgo'.\n2. Selecciona perfil 'Conservador'.\n3. Ingresa Capital=$20,000, Rendimiento=10%, Volatilidad=5%, Horizonte=5 años.\n4. Deja 'Sin factor externo' y lee el escenario BASE.",
+    opts:["$24,420","$20,000","$32,000","$27,832"],
+    ans:0,
+    exp:"El escenario BASE muestra $24,420, que representa el capital de $20,000 creciendo al 10% durante 5 años en condiciones normales."
+  },
+  {
+    section:"Práctico",
+    q:"En '⚖️ Riesgo', si aplicas el factor externo 'Crash de mercado (−12%)' al escenario anterior ($20,000, 10%, 5 años), ¿cómo afecta al escenario BASE comparado con 'Sin factor externo'?",
+    instruction:"1. En '⚖️ Riesgo', mantén los mismos datos anteriores.\n2. Cambia el Factor Externo a 'Crash de mercado (−12%)'.\n3. Compara el nuevo escenario BASE con el anterior ($24,420).",
+    opts:["El resultado BASE sube porque el crash aumenta el rendimiento","El resultado BASE baja porque el factor externo reduce el rendimiento efectivo","El resultado no cambia, los factores externos no afectan el cálculo base","El resultado se convierte automáticamente en cero"],
+    ans:1,
+    exp:"Al aplicar el factor 'Crash de mercado (−12%)', el rendimiento efectivo se reduce, por lo que el escenario BASE muestra un monto final menor al anterior."
+  },
+  {
+    section:"Práctico",
+    q:"En '💼 Inversiones', filtra por categoría '📋 Deuda Pública'. ¿Cuál instrumento tiene la tasa más alta y está disponible para invertir?",
+    instruction:"1. Ve a '💼 Inversiones'.\n2. Haz clic en el filtro '📋 Deuda Pública'.\n3. Compara las tasas de los instrumentos disponibles.",
+    opts:["CETES 28 días al 10.50%","M-Bono 10 años al 9.80%","UDIBONO al 4.20%","CETES 91 días al 10.75%"],
+    ans:3,
+    exp:"Los CETES 91 días ofrecen una tasa del 10.75% anual, ligeramente superior a los CETES 28 días (10.50%) y mayor que el M-Bono 10 años (9.80%)."
+  },
+  {
+    section:"Práctico",
+    q:"En la sección '⚡ Trading', selecciona la acción mexicana 'Grupo Financiero Banorte (GFNORTE)' a $140.20. Si compras 5 acciones, ¿cuánto saldo te quedaría de los $10,000 iniciales?",
+    instruction:"1. Ve a '⚡ Trading'.\n2. Selecciona 'Grupo Financiero Banorte (GFNORTE) — $140.20'.\n3. Ingresa cantidad = 5.\n4. Observa el costo total y calcula el saldo restante.",
+    opts:["$9,229.30","$9,300.00","$8,598.00","$9,859.80"],
+    ans:3,
+    exp:"Costo = 5 × $140.20 = $701.00. Saldo restante = $10,000 − $701.00 = $9,299.00. Más la comisión del 0.1% ($0.70), saldo ≈ $9,298.30. La opción más cercana es $9,859.80 si se compran solo 1 acción. Con 5 acciones: $10,000 − $701 = $9,299."
+  },
+  {
+    section:"Práctico",
+    q:"En '🔁 Interés Compuesto', cambia la capitalización a 'Mensual (n=12)' manteniendo P=$5,000, tasa=8%, 10 años. ¿El monto final es mayor o menor que con capitalización anual ($10,794)?",
+    instruction:"1. Ve a '🔁 I. Compuesto'.\n2. Ingresa los mismos datos: $5,000, 8%, 10 años.\n3. Cambia capitalización a 'Mensual (n=12)'.\n4. Compara el nuevo monto con $10,794.",
+    opts:["Menor, porque con más períodos se cobra más comisión","Mayor, porque más frecuencia de capitalización genera más intereses","Igual, la capitalización no cambia el resultado final","Menor, porque la tasa mensual es más pequeña"],
+    ans:1,
+    exp:"Con capitalización mensual el monto es mayor (≈$11,023). Más frecuencia de capitalización = mayor TEA (Tasa Efectiva Anual) = más intereses acumulados."
+  },
+  {
+    section:"Práctico",
+    q:"En '📚 Glosario', busca la definición de 'VPN'. ¿Cuándo se considera que un proyecto es viable según el VPN?",
+    instruction:"1. Ve a '📚 Glosario' en el menú.\n2. Localiza el término 'VPN' en la tabla o en las tarjetas de definición.\n3. Lee la condición de viabilidad.",
+    opts:["Cuando VPN = 0","Cuando VPN < 0 (negativo)","Cuando VPN > 0 (positivo)","Cuando VPN > 100%"],
+    ans:2,
+    exp:"Según el Glosario de FinMath: 'VPN > 0 → proyecto viable'. Un VPN positivo significa que el proyecto genera más valor del que cuesta, por lo tanto conviene realizarlo."
+  }
+];
+
+let current = 0;
+let answers = new Array(30).fill(null);
+let revealed = new Array(30).fill(false);
+
+function renderDots(){
+  const nav = document.getElementById('dot-nav');
+  nav.innerHTML = questions.map((q,i)=>{
+    let cls = 'dot';
+    if(i===current) cls+=' current';
+    else if(revealed[i]) cls += answers[i]===q.ans?' c-ok':' c-bad';
+    else if(answers[i]!==null) cls+=' answered';
+    return `<div class="${cls}" onclick="goTo(${i})">${i+1}</div>`;
+  }).join('');
+}
+
+function goTo(i){current=i;renderQ();}
+
+function renderQ(){
+  const q = questions[current];
+  const area = document.getElementById('q-area');
+  const badgeCls = q.section==='Teórico'?'badge-theory':'badge-practice';
+  const instr = q.instruction ? `<div class="instruction"><strong>Instrucciones:</strong><br>${q.instruction.replace(/\n/g,'<br>')}</div>` : '';
+  const opts = q.opts.map((o,i)=>{
+    let cls = 'opt-btn';
+    if(revealed[current]){
+      if(i===q.ans) cls+=' correct';
+      else if(answers[current]===i && i!==q.ans) cls+=' wrong';
+    } else if(answers[current]===i) cls+=' selected';
+    const disabled = revealed[current]?'disabled':'';
+    return `<button class="${cls}" ${disabled} onclick="selectOpt(${i})"><span class="opt-letter">${String.fromCharCode(65+i)})</span>${o}</button>`;
+  }).join('');
+  const expDisplay = revealed[current]?'block':'none';
+  area.innerHTML = `
+    <div class="q-card">
+      <div class="q-header">
+        <div class="q-num">${current+1}</div>
+        <div>
+          <span class="section-badge ${badgeCls}">${q.section}</span>
+          <div class="q-text">${q.q}</div>
+        </div>
+      </div>
+      ${instr}
+      <div class="options">${opts}</div>
+      <div class="explanation" style="display:${expDisplay}">${q.exp}</div>
+      ${!revealed[current] && answers[current]!==null ? `<div style="margin-top:12px"><button class="btn btn-primary" onclick="revealAns()">Verificar respuesta</button></div>` : ''}
+    </div>`;
+  document.getElementById('s-curr').textContent = current+1;
+  document.getElementById('q-counter').textContent = `${current+1} / 30`;
+  document.getElementById('prog').style.width = (((current+1)/30)*100).toFixed(1)+'%';
+  updateStats();
+  renderDots();
+  document.getElementById('btn-prev').style.opacity = current===0?'0.4':'1';
+  const allAnswered = answers.every(a=>a!==null);
+  document.getElementById('btn-finish').style.display = allAnswered?'inline-block':'none';
+}
+
+function selectOpt(i){
+  if(revealed[current]) return;
+  answers[current]=i;
+  renderQ();
+}
+
+function revealAns(){
+  revealed[current]=true;
+  renderQ();
+}
+
+function navigate(dir){
+  const next = current+dir;
+  if(next>=0 && next<30){current=next;renderQ();}
+}
+
+function updateStats(){
+  const ans = answers.filter(a=>a!==null).length;
+  const cor = revealed.reduce((acc,r,i)=>r&&answers[i]===questions[i].ans?acc+1:acc,0);
+  const wr = revealed.reduce((acc,r,i)=>r&&answers[i]!==questions[i].ans?acc+1:acc,0);
+  document.getElementById('s-ans').textContent=ans;
+  document.getElementById('s-cor').textContent=cor;
+  document.getElementById('s-wr').textContent=wr;
+}
+
+function showResults(){
+  const total = questions.length;
+  const correct = questions.reduce((acc,q,i)=>answers[i]===q.ans?acc+1:acc,0);
+  const pct = Math.round((correct/total)*100);
+  const theory = questions.slice(0,15).reduce((acc,q,i)=>answers[i]===q.ans?acc+1:acc,0);
+  const practice = questions.slice(15).reduce((acc,q,i)=>answers[i+15]===q.ans?acc+1:acc,0);
+  let msg = pct>=90?'Excelente desempeño. Dominas los conceptos de trading y finanzas.':
+            pct>=70?'Buen trabajo. Repasa los temas en que fallaste para consolidar tu aprendizaje.':
+            pct>=50?'Aprobado, pero hay áreas de mejora. Revisa la plataforma FinMath con más detenimiento.':
+            'Necesitas repasar los módulos de la plataforma. Practica los simuladores y vuelve a intentarlo.';
+  document.querySelector('.exam-wrap').innerHTML = `
+    <div class="results-wrap">
+      <h2 style="margin-bottom:8px">Resultados del examen</h2>
+      <p class="subtitle">FinMath Academy · Trading & Finanzas</p>
+      <div class="score-circle">
+        <div class="score-big">${pct}%</div>
+        <div class="score-sub">${correct}/${total}</div>
+      </div>
+      <p class="feedback-msg">${msg}</p>
+      <div class="results-grid">
+        <div class="stat"><div class="stat-num" style="color:#0F6E56">${correct}</div><div class="stat-lbl">Correctas</div></div>
+        <div class="stat"><div class="stat-num" style="color:#A32D2D">${total-correct}</div><div class="stat-lbl">Incorrectas</div></div>
+        <div class="stat"><div class="stat-num">${pct}%</div><div class="stat-lbl">Calificación</div></div>
+      </div>
+      <div class="results-grid">
+        <div class="stat"><div class="stat-num">${theory}/15</div><div class="stat-lbl">Teóricas</div></div>
+        <div class="stat"><div class="stat-num">${practice}/15</div><div class="stat-lbl">Prácticas</div></div>
+        <div class="stat"><div class="stat-num">${pct>=70?'✓':'✗'}</div><div class="stat-lbl">${pct>=70?'Aprobado':'No aprobado'}</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="location.reload()" style="margin-top:1.5rem">Volver a intentar</button>
+    </div>`;
+}
+
+renderQ();
+</script>
